@@ -999,6 +999,40 @@ app.post(
         }
     }
 );
+app.get("/products/:id/reviews", async (req, res) => {
+    try {
+        const productId = Number(req.params.id);
+
+        if (!Number.isSafeInteger(productId) || productId <= 0) {
+            return res.status(400).json({
+                message: "Invalid product ID"
+            });
+        }
+
+        const { data: reviews, error } = await supabase
+            .from("reviews")
+            .select("id, productId, user, rating, comment, createdAt")
+            .eq("productId", productId)
+            .order("createdAt", { ascending: false });
+
+        if (error) {
+            console.error("Review loading failed:", error.message);
+
+            return res.status(500).json({
+                message: "Unable to load reviews"
+            });
+        }
+
+        return res.json(reviews || []);
+
+    } catch (error) {
+        console.error("Review GET route error:", error.message);
+
+        return res.status(500).json({
+            message: "Server error while loading reviews"
+        });
+    }
+});
 app.get("/related/:category", async (req, res) => {
 
     const { data, error } = await supabase
