@@ -927,12 +927,19 @@ app.post(
     requireRole("customer"),
     async (req, res) => {
         try {
+            const productId = Number(req.params.id);
             const rating = Number(req.body.rating);
             const comment = String(req.body.comment || "").trim();
 
+            if (!Number.isSafeInteger(productId) || productId <= 0) {
+                return res.status(400).json({
+                    message: "Invalid product ID"
+                });
+            }
+
             if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
                 return res.status(400).json({
-                    message: "Rating must be a whole number from 1 to 5"
+                    message: "Rating must be from 1 to 5"
                 });
             }
 
@@ -942,14 +949,15 @@ app.post(
                 });
             }
 
-            const { data: product, error } = await supabase
+            // Confirm that the product exists
+            const { data: product, error: productError } = await supabase
                 .from("products")
-                .select("id, reviews")
-                .eq("id", req.params.id)
+                .select("id")
+                .eq("id", productId)
                 .maybeSingle();
 
-            if (error) {
-                console.error("Review product lookup failed:", error.message);
+            if (productError) {
+                console.error("Product lookup failed:", productError.message);
                 return res.status(500).json({
                     message: "Unable to find product"
                 });
@@ -961,42 +969,36 @@ app.post(
                 });
             }
 
-            const reviews = Array.isArray(product.reviews)
-                ? product.reviews
-                : [];
+            // Save review in the separate reviews table
+            const { error: reviewError } = await supabase
+                .from("reviews")
+                .insert({
+                    productId: productId,
+                    user: req.user.name || req.user.email,
+                    rating: rating,
+                    comment: comment
+                });
 
-            reviews.push({
-                user: req.user.name || req.user.email,
-                rating,
-                comment,
-                date: new Date().toISOString()
-            });
-
-            const { error: updateError } = await supabase
-                .from("products")
-                .update({ reviews })
-                .eq("id", req.params.id);
-
-            if (updateError) {
-                console.error("Review save failed:", updateError.message);
+            if (reviewError) {
+                console.error("Review insert failed:", reviewError.message);
                 return res.status(500).json({
                     message: "Unable to save review"
                 });
             }
 
             return res.json({
-                message: "Review Added Successfully"
+                message: "Review added successfully!"
             });
 
         } catch (error) {
             console.error("Review route error:", error.message);
+
             return res.status(500).json({
                 message: "Server error while adding review"
             });
         }
     }
 );
-
 app.get("/related/:category", async (req, res) => {
 
     const { data, error } = await supabase
