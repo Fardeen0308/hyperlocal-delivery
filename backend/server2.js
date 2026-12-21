@@ -1395,7 +1395,7 @@ app.post(
                 error: productError
             } = await supabase
                 .from("products")
-                .select("id, name, price, stock, store_id, is_returnable")
+                .select("id, name, price, image, images, category, stock, store_id, is_returnable")
                 .in("id", productIds);
 
             if (productError) {
@@ -1464,13 +1464,18 @@ app.post(
                 subtotalPaise += pricePaise * quantity;
 
                 orderProducts.push({
-                    id: product.id,
-                    name: product.name,
-                    price: pricePaise / 100,
-                    quantity,
-                    store_id: product.store_id,
-                    is_returnable: product.is_returnable === true
-                });
+    id: product.id,
+    name: product.name,
+    price: pricePaise / 100,
+    image: product.image || "",
+    images: Array.isArray(product.images)
+        ? product.images
+        : [],
+    category: product.category || "",
+    quantity,
+    store_id: product.store_id,
+    is_returnable: product.is_returnable === true
+});
             }
 
             if (!Number.isSafeInteger(subtotalPaise)) {
