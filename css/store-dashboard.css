@@ -1,0 +1,277 @@
+/* =================================
+   HYPERLOCAL STORE DASHBOARD
+================================= */
+
+.store-dashboard-page {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: #f3f6fb;
+    color: #1e293b;
+}
+
+/* Header */
+
+.store-dashboard-page header {
+    background: linear-gradient(135deg, #0759b8, #168bd5);
+    color: white;
+    padding: 35px 20px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+}
+
+.store-dashboard-page header h1 {
+    margin: 0 0 12px;
+    font-size: 30px;
+}
+
+.store-dashboard-page header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+/* Top navigation buttons */
+
+.store-dashboard-page body > button,
+.store-dashboard-page > a button,
+.store-dashboard-page > button {
+    margin: 12px 5px;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #126bc0;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.store-dashboard-page button:hover {
+    opacity: 0.88;
+    transform: translateY(-1px);
+}
+
+/* Dashboard statistics */
+
+.store-dashboard-page .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 18px;
+    padding: 25px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.store-dashboard-page .stat-card {
+    background: white;
+    padding: 24px 15px;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    border: 1px solid #e5edf5;
+    transition: 0.2s;
+}
+
+.store-dashboard-page .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.09);
+}
+
+.store-dashboard-page .stat-card h2 {
+    color: #0874c9;
+    font-size: 27px;
+    margin: 5px 0 10px;
+}
+
+.store-dashboard-page .stat-card p {
+    color: #64748b;
+    font-weight: 600;
+    margin: 0;
+}
+
+/* Product form */
+
+.store-dashboard-page .form-box {
+    background: white;
+    max-width: 750px;
+    margin: 25px auto;
+    padding: 28px;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.store-dashboard-page .form-box input:not([type="checkbox"]),
+.store-dashboard-page .form-box select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    border: 1px solid #d5dfeb;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+.store-dashboard-page .form-box input:focus,
+.store-dashboard-page .form-box select:focus {
+    border-color: #168bd5;
+    box-shadow: 0 0 0 3px rgba(22,139,213,0.12);
+}
+
+.store-dashboard-page .form-box label {
+    font-weight: 600;
+    color: #334155;
+}
+
+.store-dashboard-page .form-box button {
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background: #087bc1;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Image previews */
+
+.store-dashboard-page #imagePreviews {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.store-dashboard-page #imagePreviews img {
+    width: 95px;
+    height: 95px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #dbe4ed;
+}
+
+/* Section headings */
+
+.store-dashboard-page > h2,
+.store-dashboard-page .return-pickups-section h2 {
+    text-align: center;
+    margin: 35px 15px 20px;
+    color: #1e3a5f;
+}
+
+/* Product cards */
+
+.store-dashboard-page #products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    padding: 20px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.store-dashboard-page .card {
+    background: white;
+    padding: 18px;
+    border-radius: 13px;
+    border: 1px solid #e5edf5;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+}
+
+.store-dashboard-page .card h3 {
+    color: #1e3a5f;
+}
+
+.store-dashboard-page .card p {
+    color: #64748b;
+}
+
+.store-dashboard-page .product-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.store-dashboard-page .product-images img {
+    width: 85px;
+    height: 85px;
+    object-fit: cover;
+    border-radius: 9px;
+}
+
+.store-dashboard-page .card button {
+    padding: 10px 14px;
+    margin: 8px 5px 0 0;
+    border: none;
+    border-radius: 7px;
+    background: #126bc0;
+    color: white;
+    cursor: pointer;
+}
+
+.store-dashboard-page .card button:first-of-type {
+    background: #dc3545;
+}
+
+/* Return pickups */
+
+.store-dashboard-page .return-pickups-section {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 25px;
+    background: #eaf4ff;
+    border-radius: 15px;
+}
+
+.store-dashboard-page #storeReturnPickups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.store-dashboard-page #storeReturnPickups .card button {
+    background: #15945c;
+    width: 100%;
+    margin-top: 15px;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+    .store-dashboard-page header h1 {
+        font-size: 23px;
+    }
+
+    .store-dashboard-page .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .store-dashboard-page .stat-card {
+        padding: 18px 8px;
+    }
+
+    .store-dashboard-page .stat-card h2 {
+        font-size: 21px;
+    }
+
+    .store-dashboard-page .form-box {
+        margin: 15px;
+        padding: 18px;
+    }
+
+    .store-dashboard-page #products {
+        grid-template-columns: 1fr;
+        padding: 12px;
+    }
+
+    .store-dashboard-page .return-pickups-section {
+        margin: 15px;
+        padding: 15px;
+    }
+}
