@@ -191,49 +191,66 @@ async function loadRelatedProducts(){
 loadRelatedProducts();
 
 
-async function loadReviews(){
+async function loadReviews() {
+    try {
+        const product = JSON.parse(
+            localStorage.getItem("selectedProduct")
+        );
 
-    const product =
-    JSON.parse(localStorage.getItem("selectedProduct"));
+        const reviewsDiv = document.getElementById("reviews");
 
-    const response = await fetch(
-        "https://hyperlocal-backend-84rs.onrender.com/products"
-    );
+        if (!product || !product.id || !reviewsDiv) {
+            return;
+        }
 
-    const products = await response.json();
+        reviewsDiv.innerHTML = "<p>Loading reviews...</p>";
 
-    const currentProduct = products.find(
-        p => p.id === product.id
-    );
+        const response = await fetch(
+            `https://hyperlocal-backend-84rs.onrender.com/products/${product.id}/reviews`
+        );
 
-    if(!currentProduct) return;
+        const reviews = await response.json();
 
-    let reviewsDiv =
-    document.getElementById("reviews");
+        if (!response.ok) {
+            reviewsDiv.innerHTML =
+                "<p>Unable to load reviews.</p>";
+            return;
+        }
 
-    reviewsDiv.innerHTML = "";
+        if (!Array.isArray(reviews) || reviews.length === 0) {
+            reviewsDiv.innerHTML =
+                "<p>No reviews yet. Be the first to review!</p>";
+            return;
+        }
 
-if(currentProduct.reviews.length === 0){
-    reviewsDiv.innerHTML =
-    "<p>No reviews yet. Be the first to review!</p>";
-    return;
+        reviewsDiv.innerHTML = reviews.map(review => `
+            <div class="card">
+                <h3>${escapeReviewText(review.user)}</h3>
+
+                <p>${"⭐".repeat(Number(review.rating))}</p>
+
+                <p>${escapeReviewText(review.comment)}</p>
+
+                <small>
+                    ${review.createdAt
+                        ? new Date(review.createdAt).toLocaleDateString()
+                        : ""}
+                </small>
+            </div>
+        `).join("");
+
+    } catch (error) {
+        console.error("Load reviews error:", error);
+
+        document.getElementById("reviews").innerHTML =
+            "<p>Unable to load reviews.</p>";
+    }
 }
 
-    currentProduct.reviews.forEach(review=>{
-
-        reviewsDiv.innerHTML += `
-        <div class="card">
-
-            <h3>${review.user}</h3>
-
-            <p>${"⭐".repeat(review.rating)}</p>
-
-            <p>${review.comment}</p>
-
-        </div>
-        `;
-
-    });
-
+function escapeReviewText(value) {
+    const div = document.createElement("div");
+    div.textContent = String(value ?? "");
+    return div.innerHTML;
 }
+
 loadReviews();
