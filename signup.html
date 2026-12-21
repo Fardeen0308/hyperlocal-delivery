@@ -1,33 +1,98 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Signup</title>
-  <link rel="stylesheet" href="css/auth.css">
-<link rel="stylesheet" href="css/responsive.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HyperLocal | Create Account</title>
+
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/signup.css">
 </head>
-<body>
 
-<h1>Create Customer Account</h1>
+<body class="signup-page">
 
-<input type="text" id="name" placeholder="Full Name"><br><br>
+    <main class="signup-container">
 
-<input type="email" id="email" placeholder="Email"><br><br>
+        <div class="signup-card">
 
-<input type="password" id="password" placeholder="Password"><br><br>
+            <div class="signup-logo">
+                <span>H</span>
+            </div>
 
-<label>
-    <input type="checkbox" onclick="togglePassword()">
-    Show Password
-</label>
-<br><br>
+            <h1>Create Account</h1>
 
-<button onclick="signup()">Create Account</button>
+            <p class="signup-subtitle">
+                Join HyperLocal and shop from stores near you.
+            </p>
 
-<p>Already have an account?
-<a href="login.html">Login</a>
-</p>
+            <form onsubmit="event.preventDefault(); signup();">
 
-<script src="signup.js"></script>
+                <div class="signup-field">
+                    <label for="name">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="signup-field">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="signup-field">
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Create a password"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <label class="show-password">
+                    <input
+                        type="checkbox"
+                        onclick="togglePassword()"
+                    >
+                    Show Password
+                </label>
+
+                <button type="submit" class="signup-button">
+                    Create Account →
+                </button>
+
+            </form>
+
+            <p class="signup-login">
+                Already have an account?
+                <a href="login.html">Login</a>
+            </p>
+
+            <p class="signup-footer">
+                © 2026 HyperLocal. All rights reserved.
+            </p>
+
+        </div>
+
+    </main>
+
+    <script src="signup.js"></script>
 
 </body>
 </html>
