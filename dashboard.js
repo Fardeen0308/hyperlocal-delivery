@@ -285,19 +285,18 @@ const response = await fetch(
     document.getElementById("orderCount").innerText =
     orders.length;
 
-    // Total Sales
-    let totalSales = 0;
+    // Only this store's product sales
+let totalSales = 0;
 
-    orders.forEach(order=>{
-        totalSales += Number(order.grandTotal || 0);
-    });
+orders.forEach(order => {
+    totalSales += Number(order.storeSubtotal || 0);
+});
 
-    document.getElementById("sales").innerText =
-    "₹" + totalSales;
+document.getElementById("sales").innerText =
+    "₹" + totalSales.toFixed(2);
 
-    document.getElementById("earnings").innerText =
-"₹" + totalSales;
-
+document.getElementById("earnings").innerText =
+    "₹" + totalSales.toFixed(2);
    // Users
 const currentUser =
     JSON.parse(localStorage.getItem("user"));

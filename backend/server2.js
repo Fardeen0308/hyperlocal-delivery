@@ -3901,7 +3901,25 @@ app.get(
 
             });
 
-            res.json(storeOrders);
+            const ordersWithStoreTotal = storeOrders.map(order => {
+
+    const storeProducts = order.products.filter(product =>
+        Number(product.store_id) === Number(store.id)
+    );
+
+    const storeSubtotal = storeProducts.reduce((total, product) => {
+        return total +
+            (Number(product.price) * Number(product.quantity));
+    }, 0);
+
+    return {
+        ...order,
+        storeSubtotal
+    };
+
+});
+
+res.json(ordersWithStoreTotal);
 
         } catch (error) {
 
