@@ -139,7 +139,33 @@ if(order.status=="Delivered"){
 
             <p><b>Address:</b> ${order.address}</p>
 
-           <p><b>Products:</b> ₹${order.subtotal}</p>
+          <div class="order-products">
+    <h3>🛍️ Ordered Products</h3>
+
+    ${(Array.isArray(order.products) ? order.products : []).map(product => `
+        <div class="card order-product-card"
+             onclick="openOrderedProduct('${product.id}')"
+             style="cursor:pointer;">
+
+            <img
+                src="${product.image || ''}"
+                alt="${product.name}"
+                width="100"
+                height="100"
+            >
+
+            <h4>${product.name}</h4>
+
+            <p>₹${product.price}</p>
+
+            <p>Quantity: ${product.quantity}</p>
+
+            <p>View Product Details →</p>
+        </div>
+    `).join("")}
+</div>
+
+<p><b>Products Total:</b> ₹${order.subtotal}</p>
 
            ${renderOrderReturns(order)}
 
@@ -220,7 +246,47 @@ if(order.status=="Delivered"){
 }
 
 loadOrders();
+async function openOrderedProduct(productId) {
 
+    if (!productId) {
+        alert("Product information unavailable.");
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            "https://hyperlocal-backend-84rs.onrender.com/products"
+        );
+
+        const products = await response.json();
+
+        if (!response.ok || !Array.isArray(products)) {
+            alert("Unable to load product details.");
+            return;
+        }
+
+        const selectedProduct = products.find(
+            product =>
+                String(product.id) === String(productId)
+        );
+
+        if (!selectedProduct) {
+            alert("This product is no longer available.");
+            return;
+        }
+
+        localStorage.setItem(
+            "selectedProduct",
+            JSON.stringify(selectedProduct)
+        );
+
+        window.location.href = "product.html";
+
+    } catch (error) {
+        console.error("Product opening error:", error);
+        alert("Unable to open product. Please try again.");
+    }
+}
 async function cancelOrder(id){
 
     let ok = confirm("Cancel this order?");

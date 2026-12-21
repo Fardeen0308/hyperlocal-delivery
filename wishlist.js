@@ -1,23 +1,105 @@
-let wishlist =
-JSON.parse(localStorage.getItem("wishlist")) || [];
+let wishlist = [];
 
-let container =
-document.getElementById("wishlist");
+function loadWishlist() {
+    wishlist = JSON.parse(
+        localStorage.getItem("wishlist") || "[]"
+    );
 
-wishlist.forEach(product => {
+    renderWishlist();
+}
 
-    container.innerHTML += `
-    <div class="card">
+function saveWishlist() {
+    localStorage.setItem(
+        "wishlist",
+        JSON.stringify(wishlist)
+    );
+}
 
-        <img src="${product.image}"
-             width="200"
-             height="200">
+function renderWishlist() {
 
-        <h2>${product.name}</h2>
+    const container = document.getElementById("wishlist");
 
-        <p>₹${product.price}</p>
+    container.innerHTML = "";
 
-    </div>
-    `;
+    if (wishlist.length === 0) {
+        container.innerHTML = `
+            <div class="card">
+                <h2>Your Wishlist is Empty ❤️</h2>
+                <p>Add products you love!</p>
+                <a href="index.html">Explore Products</a>
+            </div>
+        `;
+        return;
+    }
 
-});
+    wishlist.forEach((product, index) => {
+
+        const card = document.createElement("div");
+        card.className = "card wishlist-card";
+        card.style.cursor = "pointer";
+
+        const image = document.createElement("img");
+        image.src = product.image || "";
+        image.width = 200;
+        image.height = 200;
+        image.alt = product.name || "Product";
+
+        const name = document.createElement("h2");
+        name.textContent = product.name || "Product";
+
+        const price = document.createElement("p");
+        price.textContent = "₹" + product.price;
+
+        const removeButton = document.createElement("button");
+        removeButton.textContent = "❤️ Remove from Wishlist";
+
+        removeButton.addEventListener("click", (event) => {
+            event.stopPropagation();
+            removeWishlistProduct(index);
+        });
+
+        card.appendChild(image);
+        card.appendChild(name);
+        card.appendChild(price);
+        card.appendChild(removeButton);
+
+        card.addEventListener("click", () => {
+            openWishlistProduct(index);
+        });
+
+        container.appendChild(card);
+    });
+}
+
+function openWishlistProduct(index) {
+
+    const selectedProduct = wishlist[index];
+
+    if (!selectedProduct || !selectedProduct.id) {
+        alert("Product information is missing. Please add it again.");
+        return;
+    }
+
+    localStorage.setItem(
+        "selectedProduct",
+        JSON.stringify(selectedProduct)
+    );
+
+    window.location.href = "product.html";
+}
+
+function removeWishlistProduct(index) {
+
+    if (index < 0 || index >= wishlist.length) return;
+
+    const removedProduct = wishlist[index];
+
+    wishlist.splice(index, 1);
+
+    saveWishlist();
+    renderWishlist();
+
+    alert(removedProduct.name + " removed from Wishlist ❤️");
+}
+
+loadWishlist();

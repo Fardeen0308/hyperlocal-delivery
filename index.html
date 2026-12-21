@@ -127,24 +127,37 @@ function addToCart(id, name, price, image, stock) {
     updateCartCount();
 }
 
-function addToWishlist(name, price, image) {
+function addToWishlist(id, name, price, image) {
 
     let wishlist =
-    JSON.parse(localStorage.getItem("wishlist")) || [];
+        JSON.parse(localStorage.getItem("wishlist")) || [];
 
-    wishlist.push({
-        name,
-        price,
-        image
-    });
+    const fullProduct = allProducts.find(
+        product => String(product.id) === String(id)
+    );
+
+    if (!fullProduct) {
+        alert("Product not found!");
+        return;
+    }
+
+    const alreadyExists = wishlist.some(
+        item => String(item.id) === String(fullProduct.id)
+    );
+
+    if (alreadyExists) {
+        alert("This product is already in your wishlist ❤️");
+        return;
+    }
+
+    wishlist.push(fullProduct);
 
     localStorage.setItem(
         "wishlist",
         JSON.stringify(wishlist)
     );
 
-    alert("Added To Wishlist ❤️");
-
+    alert("Added to Wishlist ❤️");
 }
 function openProduct(id, name, price, image, category) {
 
@@ -152,25 +165,18 @@ function openProduct(id, name, price, image, category) {
         p => String(p.id) === String(id)
     );
 
-    const images = fullProduct?.images?.length
-        ? fullProduct.images
-        : [image];
+    if (!fullProduct) {
+        alert("Product not found!");
+        return;
+    }
 
     localStorage.setItem(
         "selectedProduct",
-        JSON.stringify({
-            id,
-            name,
-            price,
-            image,
-            images,
-            category
-        })
+        JSON.stringify(fullProduct)
     );
 
     window.location.href = "product.html";
 }
-
 
 let allProducts = [];
 
@@ -251,7 +257,7 @@ async function loadProducts() {
                         ⚡ Buy
                     </button>
 
-                    <button onclick="event.stopPropagation();addToWishlist('${product.name}','${product.price}','${product.image}')">
+                    <button onclick="event.stopPropagation();addToWishlist('${product.id}','${product.name}','${product.price}','${product.image}')">
                         ❤️
                     </button>
 
@@ -376,6 +382,7 @@ function filterCategory(category) {
                     }
 
                     <button onclick="event.stopPropagation(); addToWishlist(
+                        '${product.id}',
                         '${product.name}',
                         '${product.price}',
                         '${product.image}'
