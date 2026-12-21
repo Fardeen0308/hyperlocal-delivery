@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HyperLocal - Invoice</title>
+    <link rel="stylesheet" href="css/invoice.css">
+</head>
+<body>
+
+    <div class="invoice-container">
+
+        <header class="invoice-header">
+            <div>
+                <h1>HYPERLOCAL</h1>
+                <p>Local Shopping. Fast Delivery.</p>
+            </div>
+            <div class="invoice-title">
+                <h2>INVOICE</h2>
+                <p id="invoice-number">Order: Loading...</p>
+                <p id="invoice-date"></p>
+            </div>
+        </header>
+
+        <hr>
+
+        <section class="customer-section">
+            <div>
+                <h3>Bill To</h3>
+                <p id="customer-name">Loading...</p>
+                <p id="customer-phone"></p>
+                <p id="customer-address"></p>
+            </div>
+
+            <div>
+                <h3>Order Details</h3>
+                <p>Payment: <span id="payment-method">—</span></p>
+                <p>Status: <span id="order-status">—</span></p>
+            </div>
+        </section>
+
+        <table class="invoice-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody id="invoice-products">
+                <tr>
+                    <td colspan="5">Loading products...</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <section class="invoice-total">
+            <div>
+                <span id="subtotal-label">Subtotal</span>
+                <strong id="invoice-subtotal">₹0.00</strong>
+            </div>
+
+            <div id="delivery-row">
+                <span>Delivery</span>
+                <strong id="invoice-delivery">₹0.00</strong>
+            </div>
+
+            <div id="gst-row">
+                <span>GST</span>
+                <strong id="invoice-gst">₹0.00</strong>
+            </div>
+
+            <div id="discount-row">
+                <span>Discount</span>
+                <strong id="invoice-discount">₹0.00</strong>
+            </div>
+
+            <div class="grand-total">
+                <span id="grand-total-label">Grand Total</span>
+                <strong id="invoice-grand-total">₹0.00</strong>
+            </div>
+        </section>
+
+        <footer class="invoice-footer">
+            <h3>Thank you for shopping with HyperLocal!</h3>
+            <p>We appreciate your order.</p>
+            <p class="footer-note">This is a computer-generated invoice.</p>
+        </footer>
+
+        <div class="invoice-actions">
+            <button onclick="window.print()">Print Invoice</button>
+        </div>
+
+    </div>
+
+    <script src="js/invoice.js"></script>
+</body>
+</html>
