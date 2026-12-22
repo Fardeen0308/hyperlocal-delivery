@@ -2211,7 +2211,8 @@ app.get(
                     rating,
                     status,
                     totalDeliveries,
-                    totalEarnings
+                    totalEarnings,
+                    blocked
                 `);
 
             if (error) {
