@@ -3214,37 +3214,53 @@ app.post(
     "/save-fcm-token",
     authenticateToken,
     async (req, res) => {
+        try {
+            const { token } = req.body;
 
-    const { email, role, token } = req.body;
+            if (!token || typeof token !== "string") {
+                return res.status(400).json({
+                    message: "Invalid FCM token"
+                });
+            }
 
-    if (email !== req.user.email) {
-    return res.status(403).json({
-        message: "Access denied"
-    });
-}
+            const email = req.user.email;
+            const role = req.user.role;
 
-    let table = role === "delivery"
-        ? "deliveryPartners"
-        : "users";
+            const table = role === "delivery"
+                ? "deliveryPartners"
+                : "users";
 
-    const { error } = await supabase
-        .from(table)
-        .update({
-            fcmToken: token
-        })
-        .eq("email", email);
+            const { data, error } = await supabase
+                .from(table)
+                .update({ fcmToken: token })
+                .eq("email", email)
+                .select("email");
 
-    if (error) {
-        return res.status(500).json({
-            message: error.message
-        });
+            if (error) {
+                console.error("FCM token save error:", error);
+                return res.status(500).json({
+                    message: "Unable to save notification token"
+                });
+            }
+
+            if (!data || data.length === 0) {
+                return res.status(404).json({
+                    message: "User account not found"
+                });
+            }
+
+            return res.json({
+                message: "FCM Token Saved"
+            });
+
+        } catch (error) {
+            console.error("Save FCM error:", error);
+            return res.status(500).json({
+                message: "Server error"
+            });
+        }
     }
-
-    res.json({
-        message: "FCM Token Saved"
-    });
-
-});
+);
 
 app.post(
     "/coupons",
