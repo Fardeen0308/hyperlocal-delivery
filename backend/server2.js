@@ -3859,28 +3859,28 @@ app.get(
 
 });
 
-app.get(
-    "/settings",
-    authenticateToken,
-    requireRole("admin"),
-    async (req, res) => {
+app.get("/settings", async (req, res) => {
+    try {
+        const { data, error } = await supabase
+            .from("settings")
+            .select("websiteName, supportEmail, supportPhone, announcement")
+            .eq("id", 1)
+            .single();
 
-    const { data, error } = await supabase
-        .from("settings")
-        .select("*")
-        .limit(1)
-        .single();
+        if (error) {
+            return res.status(500).json({
+                message: error.message
+            });
+        }
 
-    if (error) {
-        return res.status(500).json({
-            message: error.message
+        res.json(data);
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to load website settings"
         });
     }
-
-    res.json(data);
-
 });
-
 app.put(
     "/settings",
     authenticateToken,
