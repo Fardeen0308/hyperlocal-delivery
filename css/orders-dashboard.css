@@ -1,0 +1,238 @@
+/* =====================================
+   HYPERLOCAL MANAGE ORDERS
+   Green & White Theme
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f5f8f5;
+    color: #263b2e;
+    min-height: 100vh;
+    padding: 30px 20px;
+}
+
+/* PAGE HEADER */
+
+body > h1 {
+    text-align: center;
+    color: #075b32;
+    font-size: 29px;
+    font-weight: 750;
+    margin-bottom: 30px;
+}
+
+/* ORDERS CONTAINER */
+
+#orders {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* ORDER CARDS */
+
+#orders .card {
+    background: #ffffff;
+    border: 1px solid #e4eee5;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 5px 20px rgba(25, 75, 40, 0.06);
+    transition: 0.25s ease;
+    overflow-wrap: anywhere;
+}
+
+#orders .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(25, 75, 40, 0.11);
+}
+
+#orders .card h2,
+#orders .card h3 {
+    color: #087a3e;
+    margin-bottom: 12px;
+}
+
+#orders .card p {
+    color: #58675d;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 7px;
+}
+
+/* BUTTONS */
+
+#orders button {
+    border: none;
+    border-radius: 9px;
+    padding: 11px 15px;
+    margin: 6px 5px 0 0;
+    background: #087a3e;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#orders button:hover {
+    background: #05632f;
+    transform: translateY(-1px);
+}
+
+/* ORDER STATUS */
+
+#orders select {
+    padding: 10px 12px;
+    border: 1px solid #cfe3d2;
+    border-radius: 9px;
+    background: #f7fbf7;
+    color: #245336;
+    font-size: 13px;
+    outline: none;
+    margin: 5px 5px 5px 0;
+}
+
+#orders select:focus {
+    border-color: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.10);
+}
+
+/* ORDER MODAL OVERLAY */
+
+.order-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 35, 23, 0.65);
+    z-index: 1000;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+/* MODAL CONTENT */
+
+.order-modal-content {
+    position: relative;
+    background: #ffffff;
+    width: 100%;
+    max-width: 650px;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.20);
+    animation: modalAppear 0.25s ease;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* MODAL CLOSE BUTTON */
+
+.close-order {
+    position: absolute;
+    top: 13px;
+    right: 15px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #fff0ed;
+    color: #d94336;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.close-order:hover {
+    background: #d94336;
+    color: #ffffff;
+}
+
+/* MODAL DETAILS */
+
+#orderDetails {
+    margin-top: 15px;
+    color: #344b3a;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+#orderDetails h2,
+#orderDetails h3 {
+    color: #087a3e;
+    margin-bottom: 12px;
+}
+
+#orderDetails p {
+    margin-bottom: 8px;
+}
+
+/* TABLET */
+
+@media (max-width: 800px) {
+
+    #orders {
+        grid-template-columns: 1fr;
+        max-width: 650px;
+    }
+
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+
+    body {
+        padding: 22px 12px;
+    }
+
+    body > h1 {
+        font-size: 24px;
+        margin-bottom: 22px;
+    }
+
+    #orders {
+        gap: 15px;
+    }
+
+    #orders .card {
+        padding: 18px;
+        border-radius: 13px;
+    }
+
+    #orders button {
+        font-size: 12px;
+        padding: 10px 12px;
+    }
+
+    .order-modal {
+        padding: 12px;
+    }
+
+    .order-modal-content {
+        margin: 25px auto;
+        padding: 24px 17px;
+        border-radius: 14px;
+    }
+
+}
