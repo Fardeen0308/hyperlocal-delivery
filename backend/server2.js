@@ -3991,6 +3991,98 @@ res.json(ordersWithStoreTotal);
 
     }
 );
+app.get(
+    "/my-store/orders/:id/delivery-location",
+    authenticateToken,
+    requireRole(["admin", "store_owner"]),
+    async (req, res) => {
+        try {
+            // Find the logged-in store owner's store
+            const { data: store, error: storeError } = await supabase
+                .from("stores")
+                .select("id")
+                .eq("owner_id", req.user.id)
+                .maybeSingle();
+
+            if (storeError || !store) {
+                return res.status(404).json({
+                    message: "Store not found"
+                });
+            }
+
+            // Find the requested order
+            const { data: order, error: orderError } = await supabase
+                .from("orders")
+                .select("id, products, deliveryPartnerEmail, status")
+                .eq("id", req.params.id)
+                .maybeSingle();
+
+            if (orderError) {
+                return res.status(500).json({
+                    message: "Unable to retrieve order"
+                });
+            }
+
+            if (!order) {
+                return res.status(404).json({
+                    message: "Order not found"
+                });
+            }
+
+            // Confirm this order contains products from this store
+            const belongsToStore =
+                Array.isArray(order.products) &&
+                order.products.some(product =>
+                    Number(product.store_id) === Number(store.id)
+                );
+
+            if (!belongsToStore) {
+                return res.status(403).json({
+                    message: "You cannot access this order"
+                });
+            }
+
+            if (!order.deliveryPartnerEmail) {
+                return res.status(404).json({
+                    message: "No delivery partner assigned yet"
+                });
+            }
+
+            // Retrieve the delivery partner's latest GPS location
+            const { data: location, error: locationError } =
+                await supabase
+                    .from("locations")
+                    .select("lat, lng")
+                    .ilike("email", order.deliveryPartnerEmail)
+                    .maybeSingle();
+
+            if (locationError) {
+                return res.status(500).json({
+                    message: "Unable to retrieve delivery location"
+                });
+            }
+
+            if (!location) {
+                return res.status(404).json({
+                    message: "Delivery partner location is not available yet"
+                });
+            }
+
+            return res.json({
+                orderId: order.id,
+                status: order.status,
+                location
+            });
+
+        } catch (error) {
+            console.error("Store delivery location error:", error);
+
+            return res.status(500).json({
+                message: "Unable to retrieve delivery location"
+            });
+        }
+    }
+);
 
 app.get(
     "/chat/:otherEmail",

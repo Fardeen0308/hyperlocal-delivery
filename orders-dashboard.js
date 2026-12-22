@@ -115,6 +115,10 @@ async function loadOrders() {
                     🖨 Print Invoice
                 </button>
 
+                <button onclick="trackDeliveryPartner('${order.id}')">
+    📍 Track Delivery Partner
+</button>
+
             </div>
 
             `;
@@ -321,3 +325,40 @@ loadOrders();
 
 // Refresh every 10 seconds
 setInterval(loadOrders, 10000);
+async function trackDeliveryPartner(orderId) {
+    try {
+        const response = await fetch(
+            `https://hyperlocal-backend-84rs.onrender.com/my-store/orders/${orderId}/delivery-location`,
+            {
+                headers: authHeaders
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message || "Delivery location unavailable");
+            return;
+        }
+
+        const lat = Number(data.location.lat);
+        const lng = Number(data.location.lng);
+
+        if (
+            !Number.isFinite(lat) ||
+            !Number.isFinite(lng)
+        ) {
+            alert("Invalid delivery partner coordinates");
+            return;
+        }
+
+        window.open(
+            `https://www.google.com/maps?q=${lat},${lng}`,
+            "_blank"
+        );
+
+    } catch (error) {
+        console.error("Delivery tracking error:", error);
+        alert("Unable to retrieve delivery location");
+    }
+}
