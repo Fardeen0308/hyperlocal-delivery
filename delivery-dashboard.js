@@ -187,36 +187,84 @@ async function loadStats() {
         "₹" + data.totalEarnings;
 }
 
-let currentStatus = "Available";
+let currentStatus = deliveryuser.status || "Available";
 
-async function toggleStatus() {
+function updateStatusUI() {
+    const badge = document.getElementById("statusBadge");
+    const button = document.getElementById("statusBtn");
 
-    currentStatus =
-        currentStatus === "Available"
-            ? "Busy"
-            : "Available";
-
-    document.getElementById("statusBtn").innerText =
-        currentStatus === "Available"
-            ? "🟢 Available"
-            : "🔴 Busy";
-
-    await fetch(
-        "https://hyperlocal-backend-84rs.onrender.com/delivery-partners/status",
-        {
-            method: "PUT",
-            headers: {
-    "Content-Type": "application/json",
-    "Authorization": "Bearer " + localStorage.getItem("token")
-},
-            body: JSON.stringify({
-                email: deliveryuser.email,
-                status: currentStatus
-            })
+    const settings = {
+        Available: {
+            label: "🟢 Available",
+            className: "available"
+        },
+        Busy: {
+            label: "🟡 Busy",
+            className: "busy"
+        },
+        Offline: {
+            label: "⚫ Offline",
+            className: "offline"
         }
-    );
+    };
+
+    const selected = settings[currentStatus] || settings.Available;
+
+    if (badge) {
+        badge.innerText = selected.label;
+        badge.className = "status-badge " + selected.className;
+    }
+
+    if (button) {
+        button.innerText = "Availability: " + selected.label;
+    }
 }
 
+async function toggleStatus() {
+    const statuses = ["Available", "Busy", "Offline"];
+
+    const currentIndex = statuses.indexOf(currentStatus);
+    const nextStatus = statuses[(currentIndex + 1) % statuses.length];
+
+    try {
+        const response = await fetch(
+            "https://hyperlocal-backend-84rs.onrender.com/delivery-partners/status",
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + localStorage.getItem("token")
+                },
+                body: JSON.stringify({
+                    email: deliveryuser.email,
+                    status: nextStatus
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message || "Unable to update availability.");
+            return;
+        }
+
+        currentStatus = nextStatus;
+        deliveryuser.status = nextStatus;
+
+        localStorage.setItem("user", JSON.stringify(deliveryuser));
+
+        updateStatusUI();
+
+        alert("Your status is now " + nextStatus);
+
+    } catch (error) {
+        console.error("Availability update error:", error);
+        alert("Unable to connect to server.");
+    }
+}
+
+updateStatusUI();
 function logout() {
     localStorage.removeItem("user");
     localStorage.removeItem("token");
