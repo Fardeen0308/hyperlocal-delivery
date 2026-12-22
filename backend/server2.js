@@ -250,6 +250,55 @@ app.get("/products", async (req, res) => {
         });
     }
 });
+// GET SINGLE PRODUCT BY ID
+app.get("/products/:id", async (req, res) => {
+    try {
+        const { data, error } = await supabase
+            .from("products")
+            .select(`
+                id,
+                name,
+                price,
+                image,
+                images,
+                category,
+                stock,
+                sold,
+                store_id,
+                is_returnable,
+                stores (
+                    store_name
+                )
+            `)
+            .eq("id", req.params.id)
+            .single();
+
+        if (error || !data) {
+            return res.status(404).json({
+                message: "Product not found"
+            });
+        }
+
+        const product = {
+            ...data,
+            reviews: data.reviews ?? [],
+            store_name:
+                data.stores?.store_name || "Local Store"
+        };
+
+        return res.json(product);
+
+    } catch (error) {
+        console.error(
+            "Single product fetch error:",
+            error.message
+        );
+
+        return res.status(500).json({
+            message: "Unable to load product"
+        });
+    }
+});
 
 app.delete(
     "/products/:id",
