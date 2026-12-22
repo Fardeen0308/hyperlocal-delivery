@@ -3015,8 +3015,9 @@ app.post(
     requireRole("admin"),
     async (req, res) => {
         try {
-            const { title, message } = req.body;
+            const { title, message, target, email } = req.body;
 
+            // Validate notification content
             if (
                 typeof title !== "string" ||
                 typeof message !== "string" ||
@@ -3034,16 +3035,53 @@ app.post(
                 });
             }
 
-            // Get all customer accounts
-            const { data: customers, error: customerError } =
-                await supabase
+            if (!["all", "specific"].includes(target)) {
+                return res.status(400).json({
+                    message: "Invalid notification target"
+                });
+            }
+
+            let customers = [];
+
+            // Specific customer
+            if (target === "specific") {
+                if (typeof email !== "string" || !email.trim()) {
+                    return res.status(400).json({
+                        message: "Customer email is required"
+                    });
+                }
+
+                const { data: customer, error } = await supabase
+                    .from("users")
+                    .select("email, fcmToken")
+                    .eq("email", email.trim())
+                    .eq("role", "customer")
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (!customer) {
+                    return res.status(404).json({
+                        message: "Customer not found"
+                    });
+                }
+
+                customers = [customer];
+            }
+
+            // All customers
+            if (target === "all") {
+                const { data, error } = await supabase
                     .from("users")
                     .select("email, fcmToken")
                     .eq("role", "customer");
 
-            if (customerError) throw customerError;
+                if (error) throw error;
 
-            if (!customers || customers.length === 0) {
+                customers = data || [];
+            }
+
+            if (customers.length === 0) {
                 return res.json({
                     message: "No customers found",
                     saved: 0,
@@ -3051,7 +3089,7 @@ app.post(
                 });
             }
 
-            // Prepare individual notification records
+            // Save notification history
             const notificationRows = customers.map(customer => ({
                 email: customer.email,
                 title: title.trim(),
@@ -3059,14 +3097,13 @@ app.post(
                 isRead: false
             }));
 
-            // Save notifications in Supabase
             const { error: insertError } = await supabase
                 .from("notifications")
                 .insert(notificationRows);
 
             if (insertError) throw insertError;
 
-            // Send Firebase push notifications
+            // Send Firebase notifications
             let pushSent = 0;
 
             for (const customer of customers) {
@@ -3090,7 +3127,7 @@ app.post(
             }
 
             return res.json({
-                message: "Customer announcement sent successfully",
+                message: "Customer notification processed successfully",
                 saved: notificationRows.length,
                 pushSent
             });
@@ -3104,7 +3141,6 @@ app.post(
         }
     }
 );
-
 app.post(
     "/rate-delivery/:id",
     authenticateToken,
