@@ -1252,9 +1252,16 @@ app.post("/login", async (req, res) => {
 
     if (partner) {
 
-        const match = await bcrypt.compare(password, partner.password);
+    // Check whether the delivery partner is blocked
+    if (partner.blocked === true) {
+        return res.status(403).json({
+            message: "Your account has been blocked. Please contact admin."
+        });
+    }
 
-        if (match) {
+    const match = await bcrypt.compare(password, partner.password);
+
+    if (match) {
     const { password: partnerPassword, ...safePartner } = partner;
 
     const token = jwt.sign(
@@ -3519,6 +3526,56 @@ app.put(
     });
 
 });
+app.put(
+    "/delivery-partners/:id/block",
+    authenticateToken,
+    requireRole("admin"),
+    async (req, res) => {
+        try {
+            const { id } = req.params;
+            const { blocked } = req.body;
+
+            if (typeof blocked !== "boolean") {
+                return res.status(400).json({
+                    message: "Invalid block status"
+                });
+            }
+
+            const { data, error } = await supabase
+                .from("deliveryPartners")
+                .update({ blocked })
+                .eq("id", id)
+                .select("id, name, blocked")
+                .maybeSingle();
+
+            if (error) {
+                console.error("Delivery partner block error:", error.message);
+                return res.status(500).json({
+                    message: "Unable to update partner account"
+                });
+            }
+
+            if (!data) {
+                return res.status(404).json({
+                    message: "Delivery partner not found"
+                });
+            }
+
+            return res.json({
+                message: blocked
+                    ? "Delivery Partner Blocked"
+                    : "Delivery Partner Unblocked",
+                partner: data
+            });
+
+        } catch (error) {
+            console.error("Block route error:", error.message);
+            return res.status(500).json({
+                message: "Server error"
+            });
+        }
+    }
+);
 
 app.get(
     "/users/:id",
