@@ -1,56 +1,119 @@
-let product = JSON.parse(
-    localStorage.getItem("selectedProduct")
-);
+const API = "https://hyperlocal-backend-84rs.onrender.com";
 
-let container = document.getElementById("productDetails");
-
-let productImages = product.images?.length
-    ? product.images
-    : [product.image];
-
+let product = null;
+let productImages = [];
 let currentImageIndex = 0;
 
-container.innerHTML = `
-<div class="card">
+const container = document.getElementById("productDetails");
 
-    <div class="detail-image-slider">
+// LOAD PRODUCT
+async function initializeProduct() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const sharedProductId = params.get("id");
 
-        <button type="button" onclick="changeProductImage(-1)">
-            ❮
-        </button>
+        if (sharedProductId) {
+            const response = await fetch(
+                API + "/products/" + encodeURIComponent(sharedProductId)
+            );
 
-        <img
-            id="detailProductImage"
-            src="${productImages[0]}"
-            width="250"
-            height="250"
-        >
+            if (!response.ok) {
+                throw new Error("Product not found");
+            }
 
-        <button type="button" onclick="changeProductImage(1)">
-            ❯
-        </button>
+            product = await response.json();
 
-    </div>
+        } else {
+            product = JSON.parse(
+                localStorage.getItem("selectedProduct") || "null"
+            );
+        }
 
-    <div id="detailImageDots">
-        ${productImages.map((img, index) => `
-            <span
-                onclick="showProductImage(${index})"
-                style="cursor:pointer; margin:5px;"
-            >${index === 0 ? "●" : "○"}</span>
-        `).join("")}
-    </div>
+        if (!product || !product.id) {
+            throw new Error("Product not found");
+        }
 
-    <h2>${product.name}</h2>
+        localStorage.setItem(
+            "selectedProduct",
+            JSON.stringify(product)
+        );
 
-    <h3>₹${product.price}</h3>
+        productImages = product.images?.length
+            ? product.images.filter(Boolean)
+            : [product.image].filter(Boolean);
 
-    <p>Category: ${product.category}</p>
+        currentImageIndex = 0;
 
-</div>
-`;
+        renderProductDetails();
 
+        await Promise.all([
+            loadRelatedProducts(),
+            loadReviews()
+        ]);
+
+    } catch (error) {
+        console.error("Product loading error:", error);
+
+        container.innerHTML =
+            "<p>Product not found. Please return to the homepage.</p>";
+    }
+}
+
+// DISPLAY PRODUCT
+function renderProductDetails() {
+
+    container.innerHTML = `
+        <div class="card">
+
+            <div class="detail-image-slider">
+
+                <button type="button"
+                    onclick="changeProductImage(-1)">
+                    ❮
+                </button>
+
+                <img
+                    id="detailProductImage"
+                    src="${productImages[0] || ''}"
+                    width="250"
+                    height="250"
+                    alt="Product image"
+                >
+
+                <button type="button"
+                    onclick="changeProductImage(1)">
+                    ❯
+                </button>
+
+            </div>
+
+            <div id="detailImageDots">
+                ${productImages.map((img, index) => `
+                    <span
+                        onclick="showProductImage(${index})"
+                        style="cursor:pointer; margin:5px;"
+                    >${index === 0 ? "●" : "○"}</span>
+                `).join("")}
+            </div>
+
+            <h2>${product.name}</h2>
+
+            <h3>₹${product.price}</h3>
+
+            <p>Category: ${product.category}</p>
+
+            <button type="button" onclick="shareProduct()">
+                📤 Share Product
+            </button>
+
+        </div>
+    `;
+}
+
+// IMAGE SLIDER
 function showProductImage(index) {
+
+    if (!productImages.length) return;
 
     currentImageIndex = index;
 
@@ -59,11 +122,14 @@ function showProductImage(index) {
 
     document.querySelectorAll("#detailImageDots span")
         .forEach((dot, i) => {
-            dot.innerText = i === currentImageIndex ? "●" : "○";
+            dot.innerText =
+                i === currentImageIndex ? "●" : "○";
         });
 }
 
 function changeProductImage(direction) {
+
+    if (productImages.length <= 1) return;
 
     currentImageIndex += direction;
 
@@ -78,22 +144,55 @@ function changeProductImage(direction) {
     showProductImage(currentImageIndex);
 }
 
-async function addReview() {
+// SHARE PRODUCT
+async function shareProduct() {
+
+    if (!product || !product.id) {
+        alert("Product not available!");
+        return;
+    }
+
+    const productUrl =
+        window.location.origin +
+        "/product.html?id=" +
+        encodeURIComponent(product.id);
+
+    const shareData = {
+        title: product.name,
+        text: `${product.name} - ₹${product.price}\nCheck this product on HyperLocal!`,
+        url: productUrl
+    };
+
     try {
-        const product = JSON.parse(
-            localStorage.getItem("selectedProduct")
-        );
+        if (navigator.share) {
+            await navigator.share(shareData);
+        } else {
+            await navigator.clipboard.writeText(productUrl);
+            alert("Product link copied!");
+        }
+
+    } catch (error) {
+        if (error.name !== "AbortError") {
+            console.error("Share error:", error);
+            alert("Unable to share product.");
+        }
+    }
+}
+
+// SUBMIT REVIEW
+async function addReview() {
+
+    try {
+        if (!product || !product.id) {
+            alert("Product not found.");
+            return;
+        }
 
         const user = JSON.parse(
-            localStorage.getItem("user")
+            localStorage.getItem("user") || "null"
         );
 
         const token = localStorage.getItem("token");
-
-        if (!product || !product.id) {
-            alert("Product not found. Please reopen the product.");
-            return;
-        }
 
         if (!user || !token) {
             alert("Please log in as a customer to submit a review.");
@@ -108,7 +207,8 @@ async function addReview() {
             .getElementById("comment")
             .value.trim();
 
-        if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+        if (!Number.isInteger(rating) ||
+            rating < 1 || rating > 5) {
             alert("Please select a rating from 1 to 5.");
             return;
         }
@@ -119,7 +219,7 @@ async function addReview() {
         }
 
         const response = await fetch(
-            `https://hyperlocal-backend-84rs.onrender.com/products/${product.id}/review`,
+            API + "/products/" + encodeURIComponent(product.id) + "/review",
             {
                 method: "POST",
                 headers: {
@@ -141,72 +241,84 @@ async function addReview() {
         }
 
         alert(data.message || "Review added successfully!");
-        location.reload();
+
+        await loadReviews();
+        document.getElementById("comment").value = "";
 
     } catch (error) {
         console.error("Review submission error:", error);
         alert("Unable to submit review. Please try again.");
     }
 }
-   
 
-async function loadRelatedProducts(){
+// RELATED PRODUCTS
+async function loadRelatedProducts() {
 
-    const product =
-    JSON.parse(localStorage.getItem("selectedProduct"));
-
-    const response = await fetch(
-        "https://hyperlocal-backend-84rs.onrender.com/related/" + product.category
-    );
-
-    const products = await response.json();
-
-    const container =
-    document.getElementById("relatedProducts");
-
-    container.innerHTML = "";
-
-    products.forEach(item => {
-
-        if(item._id !== product.id){
-
-            container.innerHTML += `
-            <div class="card">
-
-                <img src="${item.image}"
-                     width="150">
-
-                <h3>${item.name}</h3>
-
-                <p>₹${item.price}</p>
-
-            </div>
-            `;
-
-        }
-
-    });
-
-}
-loadRelatedProducts();
-
-
-async function loadReviews() {
     try {
-        const product = JSON.parse(
-            localStorage.getItem("selectedProduct")
+        const response = await fetch(
+            API + "/related/" + encodeURIComponent(product.category)
         );
 
-        const reviewsDiv = document.getElementById("reviews");
+        const products = await response.json();
 
-        if (!product || !product.id || !reviewsDiv) {
-            return;
-        }
+        const relatedContainer =
+            document.getElementById("relatedProducts");
+
+        relatedContainer.innerHTML = "";
+
+        products.forEach(item => {
+
+            if (String(item.id) === String(product.id) ||
+                String(item._id) === String(product.id)) {
+                return;
+            }
+
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const image = document.createElement("img");
+            image.src = item.image || "";
+            image.width = 150;
+            image.alt = item.name || "Product";
+
+            const title = document.createElement("h3");
+            title.textContent = item.name;
+
+            const price = document.createElement("p");
+            price.textContent = "₹" + item.price;
+
+            card.append(image, title, price);
+
+            card.addEventListener("click", () => {
+                localStorage.setItem(
+                    "selectedProduct",
+                    JSON.stringify(item)
+                );
+
+                window.location.href =
+                    "product.html?id=" + encodeURIComponent(item.id);
+            });
+
+            relatedContainer.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error("Related products error:", error);
+    }
+}
+
+// LOAD CUSTOMER REVIEWS
+async function loadReviews() {
+
+    try {
+        const reviewsDiv =
+            document.getElementById("reviews");
 
         reviewsDiv.innerHTML = "<p>Loading reviews...</p>";
 
         const response = await fetch(
-            `https://hyperlocal-backend-84rs.onrender.com/products/${product.id}/reviews`
+            API + "/products/" +
+            encodeURIComponent(product.id) + "/reviews"
         );
 
         const reviews = await response.json();
@@ -227,7 +339,9 @@ async function loadReviews() {
             <div class="card">
                 <h3>${escapeReviewText(review.user)}</h3>
 
-                <p>${"⭐".repeat(Number(review.rating))}</p>
+                <p>${"⭐".repeat(
+                    Math.max(0, Math.min(5, Number(review.rating) || 0))
+                )}</p>
 
                 <p>${escapeReviewText(review.comment)}</p>
 
@@ -247,10 +361,12 @@ async function loadReviews() {
     }
 }
 
+// SAFE REVIEW TEXT
 function escapeReviewText(value) {
     const div = document.createElement("div");
     div.textContent = String(value ?? "");
     return div.innerHTML;
 }
 
-loadReviews();
+// START PRODUCT PAGE
+initializeProduct();
