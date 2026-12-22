@@ -1715,6 +1715,64 @@ const discountPaise = couponResult.discountPaise;
                     notificationError.message
                 );
             }
+            // 9. Notify relevant store owners about new orders
+try {
+    const storeIds = [
+        ...new Set(
+            orderProducts
+                .map(product => product.store_id)
+                .filter(id => id !== null && id !== undefined)
+                .map(Number)
+        )
+    ];
+
+    if (storeIds.length > 0) {
+        const { data: stores, error: storesError } =
+            await supabase
+                .from("stores")
+                .select("id, owner_id, store_name")
+                .in("id", storeIds);
+
+        if (storesError) throw storesError;
+
+        const ownerIds = [
+            ...new Set(
+                (stores || [])
+                    .map(store => store.owner_id)
+                    .filter(id => id !== null && id !== undefined)
+            )
+        ];
+
+        if (ownerIds.length > 0) {
+            const { data: owners, error: ownersError } =
+                await supabase
+                    .from("users")
+                    .select("id, fcmToken")
+                    .in("id", ownerIds);
+
+            if (ownersError) throw ownersError;
+
+            for (const store of stores || []) {
+                const owner = (owners || []).find(
+                    user => Number(user.id) === Number(store.owner_id)
+                );
+
+                if (owner?.fcmToken) {
+                    await sendNotification(
+                        owner.fcmToken,
+                        "🛍️ New Store Order!",
+                        `A new order #${order.id} contains products from ${store.store_name}.`
+                    );
+                }
+            }
+        }
+    }
+} catch (notificationError) {
+    console.error(
+        "Store owner notification failed:",
+        notificationError.message
+    );
+}
 
             return res.status(201).json({
                 message: "Order Placed Successfully",
