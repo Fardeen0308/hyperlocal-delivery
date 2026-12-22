@@ -43,6 +43,10 @@
     </div>
 
 </header>
+<div id="websiteAnnouncement" class="website-announcement" style="display: none;">
+    <span>📢</span>
+    <span id="announcementText"></span>
+</div>
 
 <div class="hero">
 
@@ -126,6 +130,40 @@ function addToCart(id, name, price, image, stock) {
 
     updateCartCount();
 }
+
+async function loadWebsiteAnnouncement() {
+    try {
+        const response = await fetch(
+            "https://hyperlocal-backend-84rs.onrender.com/settings"
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load announcement");
+        }
+
+        const settings = await response.json();
+
+        const announcement = settings.announcement || "";
+
+        const announcementBox =
+            document.getElementById("websiteAnnouncement");
+
+        const announcementText =
+            document.getElementById("announcementText");
+
+        if (announcement.trim()) {
+            announcementText.textContent = announcement;
+            announcementBox.style.display = "flex";
+        } else {
+            announcementBox.style.display = "none";
+        }
+
+    } catch (error) {
+        console.error("Announcement loading error:", error);
+    }
+}
+
+loadWebsiteAnnouncement();
 
 function addToWishlist(id, name, price, image) {
 
