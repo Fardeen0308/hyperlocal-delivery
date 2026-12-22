@@ -1,0 +1,88 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px;
+    background: #f4f8f5;
+    font-family: Arial, sans-serif;
+    color: #183b2a;
+}
+
+.content {
+    max-width: 850px;
+    margin: 35px auto;
+}
+
+.content h1 {
+    font-size: 28px;
+    margin-bottom: 25px;
+    color: #075c32;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+    border: 1px solid #e1eee5;
+}
+
+.card label {
+    display: block;
+    font-weight: 600;
+    margin: 18px 0 8px;
+}
+
+.card input,
+.card textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbdacf;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    background: #fbfdfb;
+}
+
+.card input:focus,
+.card textarea:focus {
+    border-color: #078344;
+    box-shadow: 0 0 0 3px rgba(7,131,68,0.1);
+}
+
+.card textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.card button {
+    margin-top: 22px;
+    padding: 13px 22px;
+    background: #087a3e;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.card button:hover {
+    background: #055c2e;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 12px;
+    }
+
+    .content {
+        margin: 15px auto;
+    }
+
+    .card {
+        padding: 20px;
+    }
+}
