@@ -2508,7 +2508,7 @@ app.put(
         try {
             const { status } = req.body;
 
-            const allowedStatuses = ["Available", "Busy"];
+            const allowedStatuses = ["Available", "Busy", "Offline"];
 
             if (!allowedStatuses.includes(status)) {
                 return res.status(400).json({
