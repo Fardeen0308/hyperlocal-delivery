@@ -112,50 +112,64 @@ ${partner.currentOrder || "None"}
 
 async function updateStatus(email, id) {
 
-    const status =
-        document.getElementById("status-" + id).value;
+    const status = document.getElementById("status-" + id).value;
 
-    const response = await fetch(
-        "https://hyperlocal-backend-84rs.onrender.com/delivery-partners/status",
-        {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                email,
-                status
-            })
+    try {
+        const response = await fetch(
+            "https://hyperlocal-backend-84rs.onrender.com/delivery-partners/status",
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({
+                    email,
+                    status
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to update status");
         }
-    );
 
-    const data = await response.json();
+        alert(data.message || "Status updated successfully!");
+        loadPartners();
 
-    alert(data.message);
-
-   loadPartners();
-
-setInterval(loadPartners,10000);
-
+    } catch (error) {
+        console.error("Update status error:", error);
+        alert(error.message);
+    }
 }
-
 async function deletePartner(id) {
 
     if (!confirm("Delete this delivery partner?")) return;
 
-    const response = await fetch(
-        "https://hyperlocal-backend-84rs.onrender.com/delivery-partners/" + id,
-        {
-            method: "DELETE"
+    try {
+        const response = await fetch(
+            "https://hyperlocal-backend-84rs.onrender.com/delivery-partners/" + id,
+            {
+                method: "DELETE",
+                headers: authHeaders
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to delete partner");
         }
-    );
 
-    const data = await response.json();
+        alert(data.message || "Delivery partner deleted!");
+        loadPartners();
 
-    alert(data.message);
-
-    loadPartners();
-
+    } catch (error) {
+        console.error("Delete partner error:", error);
+        alert(error.message);
+    }
 }
-
 loadPartners();
+setInterval(loadPartners, 10000);
