@@ -97,10 +97,8 @@ ${partner.currentOrder || "None"}
                     ❌ Delete
                 </button>
 
-                <button>
-
-🚫 Block
-
+               <button onclick="toggleBlock('${partner.id}', ${partner.blocked === true})">
+    ${partner.blocked === true ? "🔓 Unblock" : "🚫 Block"}
 </button>
 
             </div>
@@ -173,3 +171,41 @@ async function deletePartner(id) {
 }
 loadPartners();
 setInterval(loadPartners, 10000);
+async function toggleBlock(id, currentlyBlocked) {
+
+    const blocked = !currentlyBlocked;
+
+    const action = blocked ? "block" : "unblock";
+
+    if (!confirm(`Are you sure you want to ${action} this delivery partner?`)) {
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            "https://hyperlocal-backend-84rs.onrender.com/delivery-partners/" + id + "/block",
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({ blocked })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message || "Unable to update account");
+            return;
+        }
+
+        alert(data.message);
+        loadPartners();
+
+    } catch (error) {
+        console.error("Block/unblock error:", error);
+        alert("Server connection error");
+    }
+}
