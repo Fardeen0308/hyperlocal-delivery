@@ -3009,6 +3009,101 @@ app.put(
     });
 
 });
+app.post(
+    "/admin/send-notification",
+    authenticateToken,
+    requireRole("admin"),
+    async (req, res) => {
+        try {
+            const { title, message } = req.body;
+
+            if (
+                typeof title !== "string" ||
+                typeof message !== "string" ||
+                !title.trim() ||
+                !message.trim()
+            ) {
+                return res.status(400).json({
+                    message: "Title and message are required"
+                });
+            }
+
+            if (title.length > 100 || message.length > 1000) {
+                return res.status(400).json({
+                    message: "Title or message is too long"
+                });
+            }
+
+            // Get all customer accounts
+            const { data: customers, error: customerError } =
+                await supabase
+                    .from("users")
+                    .select("email, fcmToken")
+                    .eq("role", "customer");
+
+            if (customerError) throw customerError;
+
+            if (!customers || customers.length === 0) {
+                return res.json({
+                    message: "No customers found",
+                    saved: 0,
+                    pushSent: 0
+                });
+            }
+
+            // Prepare individual notification records
+            const notificationRows = customers.map(customer => ({
+                email: customer.email,
+                title: title.trim(),
+                message: message.trim(),
+                isRead: false
+            }));
+
+            // Save notifications in Supabase
+            const { error: insertError } = await supabase
+                .from("notifications")
+                .insert(notificationRows);
+
+            if (insertError) throw insertError;
+
+            // Send Firebase push notifications
+            let pushSent = 0;
+
+            for (const customer of customers) {
+                if (!customer.fcmToken) continue;
+
+                try {
+                    await sendNotification(
+                        customer.fcmToken,
+                        title.trim(),
+                        message.trim()
+                    );
+
+                    pushSent++;
+                } catch (pushError) {
+                    console.error(
+                        "Customer push failed:",
+                        customer.email,
+                        pushError.message
+                    );
+                }
+            }
+
+            return res.json({
+                message: "Customer announcement sent successfully",
+                saved: notificationRows.length,
+                pushSent
+            });
+
+        } catch (error) {
+            console.error("Admin notification error:", error);
+
+            return res.status(500).json({
+                message: "Unable to send notification"
+            });
+        }
+    }
+);
 
 app.post(
     "/rate-delivery/:id",
